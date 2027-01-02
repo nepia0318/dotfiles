@@ -1,72 +1,82 @@
 # dotfiles
 
-## for OS
+Managed with [chezmoi](https://www.chezmoi.io/) and [mise](https://mise.jdx.dev/).
 
-### Ubuntu (WSL)
+## Quick Start (Ubuntu / WSL)
 
-#### Set local environment valiables (Required, In advance)
+Fresh environment setup in one command:
 
-Set `.zlocal`(any name) and load.
-
-``` shell
-mkdir -p ~/.zsh
-touch ~/.zsh/.zlocal
-vi ~/.zsh/.zlocal
-source ~/.zsh/.zlocal
+```sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin" init --apply nepia0318
 ```
 
-Variable list is below.
+To test a specific branch (e.g., before merging to `main`):
 
-| Name | Description | example |
-| ---- | ---- | ---- |
-| `DFLINK_YAML` | Path to dflist.yml | "$path_to_repo/dotfiles/ubuntu-wsl/dflist.yml" |
-| `DFLINK_DOTFILES_ROOT` | Path to dotfiles repository | "$path_to_repo/dotfiles/repo" |
-| `VSCODE_PATH` | Path to VSCode | "/mnt/c/Users/${WIN_USER}/AppData/Local/Programs/Microsoft VS Code/bin" |
-
-#### At least
-
-Only use Ubuntu shell.
-
-``` shell
-# Just in case
-sudo apt update
-sudo apt upgrade
-
-# install & switch to zsh
-sudo apt install -y zsh
-sudo chsh $USER -s $(which zsh)
-
-# Install git to clone this repository
-sudo apt install -y software-properties-common
-sudo add-apt-repository -y ppa:git-core/ppa
-sudo apt install git
-
-# Install dflink for create symbliclink
-git clone https://github.com/nepia0318/dflink.git
-sudo ln -fnvs $path_to_repo/dflink/dflink /usr/local/bin/dflink
-
-# Install packages and create symbliclink
-git clone https://github.com/nepia0318/dotfiles.git
-. $path_to_repo/dotfiles/ubuntu-wsl/init.sh
-
-# Setting zsh settings manually
-source ~/.zshrc
+```sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin" init --branch refactor/chezmoi-mise --apply nepia0318
 ```
 
-#### Remove $PATH derived from host windows
+> [!NOTE]
+> On WSL, after `/etc/wsl.conf` is applied for the first time, restart the distribution from PowerShell to apply `appendWindowsPath = false` and `systemd = true`:
+>
+> ```powershell
+> wsl -t Ubuntu-26.04
+> ```
 
-Addition to the above, restart WSL.
+## What Gets Installed & Managed
 
-``` powershell
-wsl -t Ubuntu-24.04 (or other version)
+- **Base OS packages (`apt`)**: minimal toolchain (`zsh`, `git`, `build-essential`, `curl`, `jq`, `xsel`, `wslu` on WSL, etc.) defined in `home/.chezmoidata/packages.yaml`
+- **Runtimes & CLI tools (`mise`)**: Go, Java (OpenJDK 25), Node.js (LTS), Python + `uv`, Rust (stable), `bat`, `bottom`, `delta`, `fd`, `fzf`, `gh`, `glow`, `neovim`, `ripgrep`, `sheldon`, `starship`, `superfile`, `yq`, `zoxide`
+- **Shell & Prompt**: Zsh (`ZDOTDIR=~/.config/zsh`) + Sheldon (`zsh-defer`, `zsh-completions`, `zsh-autosuggestions`, `fast-syntax-highlighting`) + Starship
+- **Editor & Git**: Neovim (`lazy.nvim`, `nightfox.nvim`, `nvim-treesitter`, `previm`), Git (`delta` pager, WSL credential helper when on WSL)
+- **VS Code**: Managed via VS Code Settings Sync (WSL CLI `code` is automatically exposed in `PATH`)
+
+## Daily Workflow
+
+```sh
+# Pull latest dotfiles and apply changes
+chezmoi update
+
+# Edit a managed file, preview diff, and apply
+chezmoi edit ~/.config/zsh/.zshrc
+chezmoi diff
+chezmoi apply
+
+# Upgrade runtimes and CLI tools
+mise upgrade
 ```
 
-## Others
+To use an existing local clone as the chezmoi source directory:
 
-### neovim
+```sh
+chezmoi init --source ~/repo/nepia0318/dotfiles --apply
+```
 
-Execute command manually on neovim.
+## Machine-Local Overrides (Untracked)
 
-``` lua
-:JetpackSync
+- **Zsh**: `~/.config/zsh/local.zsh` (automatically sourced at the end of `.zshrc`)
+- **Git**: `~/.config/git/local` (automatically included from `~/.gitconfig`, useful for work/org `includeIf` rules)
+
+## Directory Structure
+
+```text
+.
+├── .chezmoiroot                        # Points chezmoi source root to home/
+├── README.md
+└── home/
+    ├── .chezmoi.toml.tmpl              # Initial setup prompts & WSL detection
+    ├── .chezmoiignore                  # OS / WSL conditional ignores
+    ├── .chezmoidata/packages.yaml      # Base apt packages
+    ├── .chezmoiscripts/                # Idempotent setup scripts (run_once_ / run_onchange_)
+    ├── dot_zshenv.tmpl                 # XDG_* & ZDOTDIR=~/.config/zsh
+    ├── dot_gitconfig.tmpl              # Git config (WSL-aware)
+    └── dot_config/
+        ├── bat/
+        ├── gh/
+        ├── mise/config.toml
+        ├── nvim/
+        ├── sheldon/plugins.toml
+        ├── starship.toml
+        ├── superfile/
+        └── zsh/
 ```

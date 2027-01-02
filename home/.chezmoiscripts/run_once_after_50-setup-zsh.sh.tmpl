@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${PATH}"
+
+# Set zsh as default login shell if available
+if command -v zsh >/dev/null 2>&1; then
+    ZSH_PATH="$(command -v zsh)"
+    CURRENT_SHELL="$(getent passwd "${USER}" 2>/dev/null | cut -d: -f7 || echo "${SHELL:-}")"
+    if [[ "${CURRENT_SHELL}" != "${ZSH_PATH}" ]]; then
+        echo "[zsh] Changing default shell to ${ZSH_PATH}..."
+        if sudo -n true 2>/dev/null; then
+            sudo chsh -s "${ZSH_PATH}" "${USER}"
+        else
+            chsh -s "${ZSH_PATH}" || echo "[zsh] Could not change shell automatically. Run: sudo chsh -s ${ZSH_PATH} ${USER}"
+        fi
+    fi
+fi
+
+# Pre-fetch sheldon plugins
+if command -v sheldon >/dev/null 2>&1; then
+    echo "[sheldon] Locking plugins..."
+    sheldon lock
+fi
+
+echo "[zsh] Setup complete."

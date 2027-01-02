@@ -1,13 +1,6 @@
-### all ignore ###
-/*
-/.**
-
-### not ignore ###
-!/.gitignore
-!/renovate.json
-!/.github/
-!/.github/**
-!/repo/
-!/repo/**
-!/ubuntu-wsl/
-!/ubuntu-wsl/**
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

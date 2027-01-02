@@ -1,0 +1,62 @@
+# History
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
+HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
+HISTSIZE=100000
+SAVEHIST=1000000
+
+setopt inc_append_history
+setopt share_history
+setopt hist_ignore_all_dups
+setopt hist_save_no_dups
+setopt extended_history
+setopt hist_expire_dups_first
+
+# Shell options
+setopt auto_cd
+setopt auto_menu
+setopt auto_param_slash
+setopt auto_param_keys
+setopt mark_dirs
+setopt correct
+setopt interactive_comments
+setopt magic_equal_subst
+setopt complete_in_word
+setopt print_eight_bit
+
+# History prefix search with Ctrl-P / Ctrl-N
+autoload -Uz history-search-end
+zle -N history-beginning-search-backward-end history-search-end
+zle -N history-beginning-search-forward-end history-search-end
+bindkey "^P" history-beginning-search-backward-end
+bindkey "^N" history-beginning-search-forward-end
+
+# Activate mise (runtime & CLI tools)
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# Plugins (sheldon - runs before compinit so fpath plugins are picked up)
+if (( $+commands[sheldon] )); then
+  eval "$(sheldon source)"
+fi
+
+# Completions & aliases
+[[ -r "${ZDOTDIR}/completions.zsh" ]] && source "${ZDOTDIR}/completions.zsh"
+[[ -r "${ZDOTDIR}/aliases.zsh" ]] && source "${ZDOTDIR}/aliases.zsh"
+
+# Interactive CLI integrations
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+
+# Prompt (Starship)
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
+
+# Machine-local overrides (not managed by chezmoi)
+[[ -r "${ZDOTDIR}/local.zsh" ]] && source "${ZDOTDIR}/local.zsh"

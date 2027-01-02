@@ -1,0 +1,42 @@
+# XDG Base Directory Specification
+export XDG_CONFIG_HOME="${HOME}/.config"
+export XDG_CACHE_HOME="${HOME}/.cache"
+export XDG_DATA_HOME="${HOME}/.local/share"
+export XDG_STATE_HOME="${HOME}/.local/state"
+
+# Keep Zsh configuration files under XDG_CONFIG_HOME
+export ZDOTDIR="${XDG_CONFIG_HOME}/zsh"
+
+# Default editor
+export EDITOR="nvim"
+export VISUAL="nvim"
+
+# fzf defaults
+export FZF_DEFAULT_COMMAND="fd --type file --hidden --exclude .git --color=always"
+export FZF_DEFAULT_OPTS="--ansi"
+
+# Deduplicate PATH entries
+typeset -U path PATH
+
+# User and toolchain paths (also available to non-interactive shells)
+path=(
+  "${HOME}/.local/bin"(N-/)
+  "${XDG_DATA_HOME}/mise/shims"(N-/)
+  "${HOME}/.cargo/bin"(N-/)
+  "${HOME}/go/bin"(N-/)
+  $path
+)
+{{- if .is_wsl }}
+
+# Expose Windows VS Code CLI even when appendWindowsPath = false in /etc/wsl.conf
+{{- if .win_user }}
+path+=(
+  "/mnt/c/Users/{{ .win_user }}/AppData/Local/Programs/Microsoft VS Code/bin"(N-/)
+)
+{{- else }}
+path+=(
+  /mnt/c/Users/*/AppData/Local/Programs/"Microsoft VS Code"/bin(N-/[1])
+)
+{{- end }}
+{{- end }}
+export PATH

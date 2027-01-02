@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="${HOME}/.local/bin:${PATH}"
+
+if command -v mise >/dev/null 2>&1; then
+    echo "[mise] Already installed: $(mise --version)"
+    exit 0
+fi
+
+echo "[mise] Installing mise..."
+curl -fsSL https://mise.run | sh
+echo "[mise] Installed: $(mise --version)"

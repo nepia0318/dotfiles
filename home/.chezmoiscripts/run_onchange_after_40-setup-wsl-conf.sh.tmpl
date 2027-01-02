@@ -1,0 +1,27 @@
+{{- if .is_wsl -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+WSL_CONF_TARGET="/etc/wsl.conf"
+TMP_FILE="$(mktemp)"
+trap 'rm -f "${TMP_FILE}"' EXIT
+
+cat <<'EOF' > "${TMP_FILE}"
+# Managed by chezmoi
+# Avoid adding Windows $PATH to WSL $PATH
+[interop]
+appendWindowsPath = false
+
+[boot]
+systemd = true
+EOF
+
+if [[ -f "${WSL_CONF_TARGET}" ]] && cmp -s "${TMP_FILE}" "${WSL_CONF_TARGET}"; then
+    echo "[wsl] ${WSL_CONF_TARGET} is already up to date."
+    exit 0
+fi
+
+echo "[wsl] Updating ${WSL_CONF_TARGET}..."
+sudo install -m 644 "${TMP_FILE}" "${WSL_CONF_TARGET}"
+echo "[wsl] Updated ${WSL_CONF_TARGET}. Restart WSL from PowerShell (wsl -t <distro>) to apply."
+{{- end }}

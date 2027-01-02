@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+
+export PATH="${HOME}/.local/bin:${PATH}"
+
+if ! command -v mise >/dev/null 2>&1; then
+    echo "[mise] mise command not found; skipping tool installation." >&2
+    exit 1
+fi
+
+echo "[mise] Installing/updating tools from ~/.config/mise/config.toml..."
+mise trust --yes "${HOME}/.config/mise/config.toml" 2>/dev/null || true
+mise install --yes
+echo "[mise] Done."

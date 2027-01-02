@@ -1,0 +1,30 @@
+# mise - Polyglot runtime and CLI tool manager
+# https://mise.jdx.dev/
+
+[settings]
+idiomatic_version_file_enable_tools = ["go", "java", "node", "python", "rust"]
+
+[tools]
+# Language runtimes
+go = "latest"
+java = "openjdk-25"
+node = "lts"
+python = "latest"
+rust = "stable"
+uv = "latest"
+
+# CLI tools
+bat = "latest"
+bottom = "latest"
+delta = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+glow = "latest"
+neovim = "latest"
+ripgrep = "latest"
+sheldon = "latest"
+starship = "latest"
+superfile = "latest"
+yq = "latest"
+zoxide = "latest"

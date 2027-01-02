@@ -1,0 +1,25 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v apt-get >/dev/null 2>&1; then
+    echo "[apt] apt-get not found; skipping."
+    exit 0
+fi
+
+PACKAGES=(
+{{- range .packages.linux.apt }}
+    {{ . | quote }}
+{{- end }}
+{{- if .is_wsl }}
+{{- range .packages.linux.wsl_apt }}
+    {{ . | quote }}
+{{- end }}
+{{- end }}
+)
+
+echo "[apt] Updating package lists and installing base packages..."
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+echo "[apt] Done."
+{{- end }}
