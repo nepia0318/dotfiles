@@ -1,0 +1,55 @@
+[user]
+	name = {{ .git_name }}
+	email = {{ .git_email }}
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nvim
+
+[pull]
+	rebase = false
+
+[fetch]
+	prune = true
+
+[push]
+	autoSetupRemote = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	colorMoved = default
+
+[rerere]
+	enabled = true
+
+[alias]
+	tree = log --oneline --graph
+
+[pager]
+	diff = delta
+	log = delta
+	reflog = delta
+	show = delta
+
+[delta]
+	plus-style = "syntax #012800"
+	minus-style = "syntax #340001"
+	syntax-theme = Monokai Extended
+	navigate = true
+	line-numbers = true
+
+[interactive]
+	diffFilter = delta --color-only
+{{- if .is_wsl }}
+
+[credential]
+	helper = /mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe
+{{- end }}
+
+# Machine-local overrides (e.g., work/org includeIf rules)
+[include]
+	path = ~/.config/git/local

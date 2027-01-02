@@ -1,0 +1,52 @@
+# ls
+alias ls='ls --color=auto'
+alias la='ls -A'
+alias l='ls -lhA'
+
+# clear
+alias c='clear'
+alias cc='c &&'
+
+# navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+
+# fzf helpers
+alias fzfv="fzf --preview 'bat --color=always --style=numbers --line-range=:500 {}'"
+alias fzff="fzf --height 40% --layout reverse --info inline --border \
+    --preview 'file {}' --preview-window up,1,border-horizontal \
+    --bind 'ctrl-/:change-preview-window(50%|hidden|)' \
+    --color 'fg:#bbccdd,fg+:#ddeeff,bg:#334455,preview-bg:#223344,border:#778899'"
+{{- if .is_wsl }}
+
+# WSL clipboard and opener
+if (( $+commands[wslview] )); then
+  alias open='wslview'
+fi
+
+if [[ -n "${DISPLAY:-}" ]] && (( $+commands[xsel] )); then
+  alias pbcopy='xsel --clipboard --input'
+  alias pbpaste='xsel --clipboard --output'
+elif [[ -x /mnt/c/Windows/System32/clip.exe ]]; then
+  alias pbcopy='/mnt/c/Windows/System32/clip.exe'
+  alias pbpaste="/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'"
+fi
+{{- else if eq .chezmoi.os "linux" }}
+
+# Linux clipboard and opener
+if (( $+commands[xdg-open] )); then
+  alias open='xdg-open'
+fi
+
+if (( $+commands[xsel] )); then
+  alias pbcopy='xsel --clipboard --input'
+  alias pbpaste='xsel --clipboard --output'
+fi
+{{- end }}
+
+# Generate .gitignore from gitignore.io
+gi() {
+  local IFS=,
+  curl -fsSL "https://www.toptal.com/developers/gitignore/api/$*"
+  printf '\n'
+}

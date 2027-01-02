@@ -1,0 +1,20 @@
+{{- $isWSL := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   if (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
+{{-     $isWSL = true -}}
+{{-   end -}}
+{{- end -}}
+
+{{- $gitName := promptStringOnce . "git_name" "Git user.name" "nepia0318" -}}
+{{- $gitEmail := promptStringOnce . "git_email" "Git user.email" "49799401+nepia0318@users.noreply.github.com" -}}
+
+{{- $winUser := "" -}}
+{{- if $isWSL -}}
+{{-   $winUser = promptStringOnce . "win_user" "Windows username (optional, for VS Code CLI PATH)" "" -}}
+{{- end -}}
+
+[data]
+    is_wsl = {{ $isWSL }}
+    git_name = {{ $gitName | quote }}
+    git_email = {{ $gitEmail | quote }}
+    win_user = {{ $winUser | quote }}

@@ -1,0 +1,16 @@
+packages:
+  linux:
+    apt:
+      - build-essential
+      - ca-certificates
+      - curl
+      - git
+      - jq
+      - libssl-dev
+      - unzip
+      - wget
+      - xsel
+      - zip
+      - zsh
+    wsl_apt:
+      - wslu

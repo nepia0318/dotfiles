@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install chezmoi
+        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin"
+
+      - name: Initialize chezmoi config (non-interactive)
+        run: |
+          export PATH="${HOME}/.local/bin:${PATH}"
+          chezmoi init --source "${GITHUB_WORKSPACE}" --no-tty
+
+      - name: ShellCheck rendered scripts
+        run: |
+          export PATH="${HOME}/.local/bin:${PATH}"
+          for script in home/.chezmoiscripts/*.sh.tmpl; do
+            echo "Checking ${script}..."
+            rendered="$(chezmoi --source "${GITHUB_WORKSPACE}" execute-template < "${script}")"
+            if [[ -n "${rendered//[[:space:]]/}" ]]; then
+              printf '%s\n' "${rendered}" | shellcheck -s bash -
+            fi
+          done
+
+      - name: Validate Zsh syntax
+        run: |
+          sudo apt-get update && sudo apt-get install -y zsh
+          export PATH="${HOME}/.local/bin:${PATH}"
+          chezmoi --source "${GITHUB_WORKSPACE}" execute-template < home/dot_zshenv.tmpl | zsh -n
+          chezmoi --source "${GITHUB_WORKSPACE}" execute-template < home/dot_config/zsh/aliases.zsh.tmpl | zsh -n
+          zsh -n home/dot_config/zsh/dot_zshrc
+          zsh -n home/dot_config/zsh/completions.zsh
+
+  apply-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install and apply dotfiles via chezmoi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin" init --source "${GITHUB_WORKSPACE}" --no-tty --apply --verbose
+
+      - name: Verify installed tools
+        run: |
+          export PATH="${HOME}/.local/share/mise/shims:${HOME}/.local/bin:${PATH}"
+          mise --version
+          go version
+          node --version
+          rustc --version
+          java -version
+          python --version
+          uv --version
+          starship --version
+          sheldon --version
+          nvim --version
+          gh --version
+          fzf --version
+          rg --version
+          bat --version
+          delta --version
+          zoxide --version

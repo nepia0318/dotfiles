@@ -1,0 +1,7 @@
+{{- if ne .chezmoi.os "linux" }}
+.chezmoiscripts/10-install-apt-packages.sh
+{{- end }}
+
+{{- if not .is_wsl }}
+.chezmoiscripts/40-setup-wsl-conf.sh
+{{- end }}
