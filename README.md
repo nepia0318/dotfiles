@@ -26,7 +26,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin" init --branch re
 ## What Gets Installed & Managed
 
 - **Base OS packages (`apt`)**: minimal toolchain (`zsh`, `git`, `build-essential`, `curl`, `jq`, `xsel`, `wslu` on WSL, etc.) defined in `home/.chezmoidata/packages.yaml`
-- **Runtimes & CLI tools (`mise`)**: Go, Java (GraalVM Community 21), Node.js (LTS), Python + `uv`, Rust (stable), `bat`, `bottom`, `delta`, `fd`, `fzf`, `gh`, `glow`, `neovim`, `ripgrep`, `sheldon`, `starship`, `superfile`, `yq`, `zoxide`
+- **Runtimes & CLI tools (`mise`)**: Go, Java (OpenJDK 25), Node.js (LTS), Python + `uv`, Rust (stable), `bat`, `bottom`, `delta`, `fd`, `fzf`, `gh`, `glow`, `neovim`, `ripgrep`, `sheldon`, `starship`, `superfile`, `yq`, `zoxide`
 - **Shell & Prompt**: Zsh (`ZDOTDIR=~/.config/zsh`) + Sheldon (`zsh-defer`, `zsh-completions`, `zsh-autosuggestions`, `fast-syntax-highlighting`) + Starship
 - **Editor & Git**: Neovim (`lazy.nvim`, `nightfox.nvim`, `nvim-treesitter`, `previm`), Git (`delta` pager, WSL credential helper when on WSL)
 - **VS Code**: Managed via VS Code Settings Sync (WSL CLI `code` is automatically exposed in `PATH`)

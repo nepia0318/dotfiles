@@ -7,7 +7,7 @@ idiomatic_version_file_enable_tools = ["go", "java", "node", "python", "rust"]
 [tools]
 # Language runtimes
 go = "latest"
-java = "graalvm-community-21" # e.g., graalvm-community-25, temurin-21
+java = "openjdk-25"
 node = "lts"
 python = "latest"
 rust = "stable"
